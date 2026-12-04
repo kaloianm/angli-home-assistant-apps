@@ -514,7 +514,7 @@ class TestInvariantRejections(unittest.TestCase):
         self.assertIn("E1", check_plan(ZONE, _belief(41, Latch.UNLATCHED), movement))
 
     def test_e1_rejects_an_enter_sequence_that_does_not_start_fully_open(self):
-        # README's old from-above entry: dip straight down without re-referencing at the top.
+        # A from-above entry that dips straight down without re-referencing at the top.
         movement = Plan(PlanKind.ENTER, (
             Step(StepKind.MOVE_TO, RELEASE),
             Step(StepKind.MOVE_TO, DIP),

@@ -192,7 +192,7 @@ class TestMapping(unittest.TestCase):
 
 
 class TestSnapping(unittest.TestCase):
-    """Q2: a normal-mode target inside the band snaps to the nearest band edge."""
+    """A normal-mode target inside the band snaps to the nearest band edge."""
 
     def setUp(self):
         self.zone = _zone()
@@ -315,7 +315,7 @@ class TestValidation(unittest.TestCase):
         self.assertEqual(UPPER + 1, zone.release_target)
 
     def test_a_zone_near_the_top_limit_only_needs_room_for_the_release(self):
-        # Epsilon no longer pads the upper edge, so it does not limit how high the zone may sit.
+        # Epsilon pads only the lower edge, so it does not limit how high the zone may sit.
         zone = _zone(tilt_zone_upper_pct=98, tilt_zone_lower_pct=92, tilt_zone_release_pct=99,
                      tilt_zone_enter_pct=98)
         self.assertEqual(99, zone.band_high)

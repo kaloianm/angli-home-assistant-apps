@@ -344,7 +344,7 @@ class TestSingleIntents(ModelTestCase):
 
 
 class TestInterruptions(ModelTestCase):
-    """Q4: interrupting a multi-step sequence at every feedback point, in every way."""
+    """Interrupting a multi-step sequence at every feedback point, in every way."""
 
     SEQUENCES = [
         ("enter_from_below", lambda: fresh(10, stride=8), lambda l: l.on_set_tilt_mode(True)),
@@ -479,8 +479,8 @@ class TestFeedbackQuirks(ModelTestCase):
         ("final_report_only", Quirks(report_intermediate=False)),
         ("final_report_only_no_motion", Quirks(report_intermediate=False,
                                                report_motion_state=False)),
-        # The report that used to complete a slat step before the blind had moved: a settled-looking
-        # echo of the position the move started from.
+        # A settled-looking echo of the position the move started from, sent before the blind moves;
+        # it must not complete a slat step.
         ("stale_echo", Quirks(report_motion_state=False, echo_before_moving=True)),
         ("everything_at_once",
          Quirks(report_intermediate=False, report_motion_state=False, duplicate_settled=True,
@@ -497,8 +497,8 @@ class TestFeedbackQuirks(ModelTestCase):
                         self.assert_nominal(harness)
 
     def test_latched_slat_steps_under_every_quirk(self):
-        # The smallest moves in the app: one slat step is barely more than a whole percent, which is
-        # exactly where a duplicate report used to complete the plan before the blind moved.
+        # The smallest moves in the app: one slat step is barely more than a whole percent, so a
+        # duplicate report of the start position must not complete the plan before the blind moves.
         for label, quirks in self.QUIRK_SETS:
             with self.subTest(quirks=label):
                 harness = latched_at(UPPER, quirks=quirks)

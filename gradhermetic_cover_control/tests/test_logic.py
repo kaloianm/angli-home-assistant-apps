@@ -101,7 +101,7 @@ class TestOutsideTilt(unittest.TestCase):
         self.assertEqual(30, _published(actions)[-1].position)
 
     def test_set_position_inside_the_band_snaps_clear_of_it(self):
-        # Q2: normal mode never targets the band interior, where a rise would silently latch.
+        # Normal mode never targets the band interior, where a rise would silently latch.
         self.logic.seed_state(80)
         actions = run_plan(self.logic, self.logic.on_set_position(41))
         self.assertEqual(RELEASE, _moves(actions)[0].position)
@@ -129,8 +129,8 @@ class TestEnterLeaveTilt(unittest.TestCase):
         self.assertEqual(0, self.logic.current_virtual_position())
 
     def test_enter_from_below_opens_fully_first(self):
-        # Q1: the latch percentages are only reliable when referenced from the top limit, so entry
-        # always drives fully open before dipping -- there is no hop from below any more.
+        # The latch percentages are only reliable when referenced from the top limit, so entry
+        # always drives fully open before dipping, even from below.
         self.logic.seed_state(20)
         actions = run_plan(self.logic, self.logic.on_set_tilt_mode(True))
         self.assertEqual([ActionKind.OPEN_FULL, ActionKind.MOVE_TO, ActionKind.MOVE_TO],
@@ -536,8 +536,8 @@ class TestStartupAndMisc(unittest.TestCase):
         self.assertEqual(Latch.UNLATCHED, self.logic.latch)
 
     def test_the_first_known_reading_publishes(self):
-        # Started while the real cover was still unavailable: nothing else would correct the sensor
-        # until a plan completed, and startup no longer runs one.
+        # Started while the real cover was still unavailable: startup runs no plan, so the first
+        # known reading is what corrects the sensor.
         self.logic.on_startup(None)
         actions = self.logic.on_real_position(60, False)
         self.assertEqual([ActionKind.PUBLISH_STATE], _kinds(actions))
@@ -681,7 +681,7 @@ class TestBeliefTransitions(unittest.TestCase):
 
 
 class TestCommandReplacesPlan(unittest.TestCase):
-    """Q4: a command arriving mid-plan replaces it, re-planned from the belief after the abort."""
+    """A command arriving mid-plan replaces it, re-planned from the belief after the abort."""
 
     def setUp(self):
         self.logic = GradhermeticCoverLogic(_config())
@@ -799,7 +799,7 @@ class TestConfirmedBugRegressions(unittest.TestCase):
         self.logic = GradhermeticCoverLogic(_config())
 
     def test_close_after_leaving_tilt_starts_immediately(self):
-        # B1: known unlatched, the descent is the very first command -- no stalling no-op waypoint
+        # Known unlatched, the descent is the very first command -- no stalling no-op waypoint
         # and no full-open detour.
         self.logic.seed_state(100)
         run_plan(self.logic, self.logic.on_set_tilt_mode(True))
@@ -811,8 +811,8 @@ class TestConfirmedBugRegressions(unittest.TestCase):
         self.assertEqual(ActionKind.CLOSE_FULL, actions[0].kind)
 
     def test_slat_step_ignores_stale_feedback(self):
-        # B2: a slat step of a percent or two is smaller than the old 1.5% arrival tolerance, so a
-        # duplicate report of the pre-step position used to complete the plan instantly.
+        # A slat step moves only a percent or two, so a duplicate report of the pre-step position
+        # must not count as arrival.
         self.logic.seed_state(100)
         run_plan(self.logic, self.logic.on_set_tilt_mode(True))  # latched at real UPPER, virtual 0.
         self.logic.on_step(Direction.UP)
@@ -827,9 +827,8 @@ class TestConfirmedBugRegressions(unittest.TestCase):
         self.assertEqual(Motion.IDLE, _published(actions)[-1].motion)
 
     def test_unavailable_clears_motion_belief(self):
-        # B3: the position and motion beliefs used to survive the cover going unavailable, so a
-        # step would "stop" a blind that was not moving and guards reasoned from a stale
-        # position.
+        # Going unavailable clears the position and motion beliefs, so a step does not "stop" a
+        # blind that is not moving and guards do not reason from a stale position.
         self.logic.seed_state(80)
         self.logic.on_real_position(70, True)
         self.assertTrue(self.logic.is_moving)
@@ -841,8 +840,7 @@ class TestConfirmedBugRegressions(unittest.TestCase):
         self.assertEqual([ActionKind.OPEN_FULL], _kinds(_moves(self.logic.on_close())))
 
     def test_settle_timer_cancelled_on_completion(self):
-        # B4: the timer was only cancelled on stop/disable/error, so a stray firing followed every
-        # completed plan.
+        # Completing a plan cancels the settle timer, so no stray firing follows it.
         self.logic.seed_state(80)
         actions = run_plan(self.logic, self.logic.on_close())
         self.assertEqual(ActionKind.CANCEL_SETTLE_TIMER, _kinds(actions)[-2])

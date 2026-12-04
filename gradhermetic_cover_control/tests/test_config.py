@@ -102,7 +102,7 @@ class TestConfigParsing(unittest.TestCase):
                     parse_app_config(_valid_args(tilt_zone_release_pct=release))
 
     def test_release_one_percent_above_the_upper_edge_is_accepted(self):
-        # Epsilon no longer constrains the upper side: only the lower edge is padded by it.
+        # Epsilon pads only the lower edge, so the release may sit one percent above the upper edge.
         config = parse_app_config(_valid_args(tilt_zone_release_pct=45))
         self.assertEqual(45, config.zone.release_target)
 
