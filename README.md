@@ -1,8 +1,10 @@
 # Home Assistant apps
 
-This repository contains reusable AppDaemon applications used by my Home Assistant setup. It is linked as a submodule under the apps/ folder.
+Reusable AppDaemon applications for my Home Assistant setup.
 
 ## Purpose
+
+Linked as a submodule under the apps/ folder, it provides the following:
 
 - Keep automation app code public, shareable, and versioned independently.
 - Keep installation-specific Home Assistant configuration private (entity mapping, KNX layout, dashboards, secrets).
